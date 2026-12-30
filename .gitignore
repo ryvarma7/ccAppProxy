@@ -1,0 +1,20 @@
+.superpowers/
+target/
+node_modules/
+dist/
+dist-portable/
+*.log
+.env*
+*.bak*
+
+# Tauri generated schemas
+src-tauri/gen/
+
+# build outputs / local artifacts
+src-tauri/target/
+dist/
+dist-portable/
+.superpowers/
+*.exe
+*.msi
+*.zip

@@ -1,0 +1,16 @@
+{
+  "id": "chatcmpl-3",
+  "object": "chat.completion",
+  "model": "chat-model",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "Hi there!"
+      },
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": { "prompt_tokens": 5, "completion_tokens": 2, "total_tokens": 7 }
+}
