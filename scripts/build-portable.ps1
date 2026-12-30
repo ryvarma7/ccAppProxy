@@ -9,13 +9,13 @@ into dist-portable/ccAppProxy/ and compresses that folder to
 dist-portable/ccAppProxy_<Version>_portable.zip.
 
 .PARAMETER Version
-Version string used in the zip filename. Default: 0.2.0.
+Version string used in the zip filename. Default: 0.3.0.
 
 .EXAMPLE
-pwsh -File scripts/build-portable.ps1 -Version 0.2.0
+pwsh -File scripts/build-portable.ps1 -Version 0.3.0
 #>
 param(
-  [string]$Version = "0.2.0"
+  [string]$Version = "0.3.0"
 )
 
 $ErrorActionPreference = "Stop"

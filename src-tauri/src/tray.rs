@@ -14,11 +14,7 @@ const MENU_TOGGLE: &str = "toggle";
 const MENU_QUIT: &str = "quit";
 
 fn show_main_window(app: &AppHandle) {
-    if let Some(window) = app.get_webview_window("main") {
-        let _ = window.show();
-        let _ = window.unminimize();
-        let _ = window.set_focus();
-    }
+    crate::window::show_main_window(app);
 }
 
 fn toggle_from_tray(app: &AppHandle) {
@@ -42,7 +38,10 @@ fn quit_from_tray(app: &AppHandle) {
     let handle = app.clone();
     tauri::async_runtime::spawn(async move {
         match engine.toggle_off().await {
-            Ok(_) => handle.exit(0),
+            Ok(_) => {
+                crate::window::allow_exit();
+                handle.exit(0);
+            }
             Err(err) => {
                 let _ = handle.emit("error", format!("Restore failed: {err}"));
                 let _ = handle.emit("status-changed", ());

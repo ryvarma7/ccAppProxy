@@ -1,6 +1,6 @@
 [package]
 name = "ccappproxy"
-version = "0.2.0"
+version = "0.3.0"
 description = "ccAppProxy desktop app"
 edition = "2021"
 
@@ -24,8 +24,13 @@ axum = "0.8"
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "sync", "time"] }
 reqwest = { version = "0.13", default-features = false, features = ["json", "stream", "rustls", "http2", "system-proxy"] }
 futures-util = "0.3"
-http = "1"
-tower = "0.5"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
 
 [dev-dependencies]
 tempfile = "3"

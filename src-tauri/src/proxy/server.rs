@@ -68,13 +68,20 @@ pub struct ProxyHandle {
     pub join: tokio::task::JoinHandle<()>,
 }
 
-/// Upstream client with connect 15 s and stream idle 300 s timeouts.
+/// Shared upstream client with connect 15 s and stream idle 300 s timeouts.
+/// Reused across toggles and probes so the TLS/connection pool is not rebuilt
+/// on every call.
 pub fn default_upstream_client() -> reqwest::Client {
-    reqwest::Client::builder()
-        .connect_timeout(Duration::from_secs(15))
-        .read_timeout(Duration::from_secs(300))
-        .build()
-        .unwrap_or_else(|_| reqwest::Client::new())
+    static CLIENT: std::sync::OnceLock<reqwest::Client> = std::sync::OnceLock::new();
+    CLIENT
+        .get_or_init(|| {
+            reqwest::Client::builder()
+                .connect_timeout(Duration::from_secs(15))
+                .read_timeout(Duration::from_secs(300))
+                .build()
+                .unwrap_or_else(|_| reqwest::Client::new())
+        })
+        .clone()
 }
 
 type SharedConfig = Arc<ProxyConfig>;

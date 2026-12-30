@@ -508,12 +508,11 @@ dependencies = [
 
 [[package]]
 name = "ccappproxy"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "axum",
  "bytes",
  "futures-util",
- "http",
  "http-body-util",
  "keyring",
  "rand 0.8.8",
@@ -526,7 +525,6 @@ dependencies = [
  "tauri-plugin-single-instance",
  "tempfile",
  "tokio",
- "tower",
 ]
 
 [[package]]

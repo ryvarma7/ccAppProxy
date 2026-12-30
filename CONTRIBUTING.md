@@ -56,7 +56,7 @@ src-tauri/src/
   tray.rs                    tray menu and events
   error.rs                   error type
 src-tauri/tests/             integration tests and recorded fixtures
-docs/                        background report and docs
+docs/                        README banner image
 ```
 
 ## Guidelines

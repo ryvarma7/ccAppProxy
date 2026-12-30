@@ -8,6 +8,7 @@ pub mod models;
 pub mod proxy;
 pub mod secrets;
 pub mod tray;
+pub mod window;
 
 use std::sync::Arc;
 
@@ -18,11 +19,7 @@ use crate::engine::Engine;
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
-            if let Some(window) = app.get_webview_window("main") {
-                let _ = window.show();
-                let _ = window.unminimize();
-                let _ = window.set_focus();
-            }
+            window::show_main_window(app);
         }))
         .plugin(tauri_plugin_autostart::init(
             tauri_plugin_autostart::MacosLauncher::LaunchAgent,
@@ -47,10 +44,10 @@ pub fn run() {
             let should_autostart_proxy = launched_hidden && engine.config().autostart;
             app.manage(engine.clone());
             tray::build_tray(app)?;
-            if launched_hidden {
-                if let Some(window) = app.get_webview_window("main") {
-                    let _ = window.hide();
-                }
+            // Window is created lazily (`create: false` in tauri.conf.json).
+            // Autostart launches stay windowless; normal launches open the UI.
+            if !launched_hidden {
+                window::show_main_window(app.handle());
             }
             // On Windows boot (autostart launch), turn the proxy ON so the
             // local server is ready before the user opens Claude Desktop.
@@ -76,7 +73,11 @@ pub fn run() {
                     .close_to_tray;
                 if close_to_tray {
                     api.prevent_close();
-                    let _ = window.hide();
+                    // Destroy instead of hiding so WebView2 frees its
+                    // processes. The tray reopens a fresh window.
+                    let _ = window.destroy();
+                } else {
+                    window::allow_exit();
                 }
             }
         })
@@ -105,6 +106,15 @@ pub fn run() {
             commands::has_key,
             commands::get_app_models,
         ])
-        .run(tauri::generate_context!())
-        .expect("error while running tauri application");
+        .build(tauri::generate_context!())
+        .expect("error while building tauri application")
+        .run(|_app, event| {
+        // Destroying the main window (close-to-tray) makes Tauri request an
+        // exit with no code. Keep the tray process alive until the user quits.
+        if let tauri::RunEvent::ExitRequested { code: None, api, .. } = event {
+            if !window::exit_allowed() {
+                api.prevent_exit();
+            }
+        }
+    });
 }

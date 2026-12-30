@@ -18,3 +18,8 @@ dist-portable/
 *.exe
 *.msi
 *.zip
+
+# local agent instructions (not part of the product)
+CLAUDE.md
+.claude/
+AGENTS.md
